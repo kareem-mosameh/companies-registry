@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سجل الشركات</title>
+<meta name="description" content="كل شركة بطاقة. نموذج توضيحي لإدخال بيانات الشركات واستيرادها من Excel.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='24' height='16' x='2' y='4' rx='4' fill='%23ffc93f'/%3E%3Crect width='24' height='16' x='4' y='8' rx='4' fill='%23ff7038'/%3E%3Crect width='24' height='16' x='6' y='12' rx='4' fill='%233f3dff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root { --ink:#16133d; --mute:#5c5a80; --ground:#e6eaff; --white:#fff; --cobalt:#3f3dff; --out:cubic-bezier(.23,1,.32,1); --move:cubic-bezier(.77,0,.175,1); --spring:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1.004 83.8%,1); }
+* { box-sizing:border-box; margin:0; }
+html { background:var(--ground); }
+body { color:var(--ink); font:400 16px/1.6 Alexandria, "Segoe UI", Tahoma, sans-serif; min-height:100vh; overflow-x:hidden; }
+button, input, select, textarea { font:inherit; color:inherit; }
+button { cursor:pointer; border:0; background:none; }
+button:active { scale:.97; }
+:focus-visible { outline:3px solid var(--cobalt); outline-offset:3px; }
+[hidden] { display:none !important; }
+.pill { height:48px; padding:0 22px; border-radius:99px; background:var(--white); font-weight:500; white-space:nowrap; transition:background .2s, color .2s, scale .16s var(--out); }
+.pill:hover { background:var(--ink); color:#fff; }
+.pill.go { background:var(--cobalt); color:#fff; font-weight:600; }
+.pill.go:hover { background:var(--ink); }
+.pill:disabled { opacity:.4; pointer-events:none; }
+.quiet { font-weight:500; text-decoration:underline; text-underline-offset:5px; padding:10px 6px; }
+
+header { display:flex; align-items:center; gap:10px; padding:20px 40px 0; }
+.brand { font-weight:800; font-size:19px; display:flex; align-items:center; gap:10px; margin-inline-end:auto; }
+.brand i { width:34px; height:22px; border-radius:5px; background:var(--cobalt); box-shadow:-5px -5px 0 -1px #ff7038, -10px -10px 0 -2px #ffc93f; margin:8px 0 0 8px; }
+
+.hero { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:32px; padding:26px 40px 30px; }
+h1 { padding-bottom:.34em; font-weight:800; font-size:clamp(40px,6.4vw,96px); line-height:1.14; letter-spacing:-.025em; }
+.roll { display:inline-flex; align-items:flex-start; direction:ltr; height:1.14em; overflow:hidden; vertical-align:bottom; color:var(--cobalt); }
+.roll span { display:block; transition:transform .9s var(--move); }
+.roll b { width:.66em; text-align:center; letter-spacing:0; display:block; height:1.14em; font-weight:800; }
+.today { color:var(--mute); margin-top:0; font-size:18px; }
+.bubbles { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; max-width:560px; padding:6px 14px; }
+.bubble { --s:100px; width:var(--s); height:var(--s); margin:-7px; border-radius:50%; background:var(--c); color:var(--t); display:grid; place-content:center; text-align:center; font-size:14px; line-height:1.25; font-weight:600; transition:scale .45s var(--spring), opacity .25s, box-shadow .2s; animation:float 7s ease-in-out infinite; animation-delay:var(--d); }
+.bubble strong { font-size:calc(var(--s)*.25); font-weight:800; line-height:1.1; display:block; }
+.bubble:hover { scale:1.09; z-index:2; }
+.bubbles.on .bubble { opacity:.35; }
+.bubbles.on .bubble[aria-pressed=true] { opacity:1; scale:1.12; z-index:3; box-shadow:0 0 0 4px var(--ground), 0 0 0 8px var(--ink); }
+@keyframes float { 50% { translate:0 -9px; } }
+
+.tools { position:sticky; top:0; z-index:5; display:flex; gap:10px; padding:12px 40px; background:color-mix(in srgb, var(--ground) 86%, transparent); backdrop-filter:blur(14px); }
+.tools input { flex:1; min-width:0; height:54px; border:0; border-radius:99px; background:var(--white); padding:0 26px; font-size:17px; }
+.tools input::placeholder { color:var(--mute); }
+.tools select { height:54px; border:0; border-radius:99px; background:var(--white); padding:0 20px; font-weight:500; max-width:180px; }
+.switch { display:flex; background:var(--white); border-radius:99px; padding:5px; position:relative; }
+.switch button { height:44px; padding:0 20px; border-radius:99px; font-weight:500; position:relative; z-index:1; transition:color .25s; }
+.switch button[aria-pressed=true] { color:#fff; }
+.switch::before { content:''; position:absolute; inset-block:5px; inset-inline-start:5px; width:calc(50% - 5px); border-radius:99px; background:var(--ink); transition:translate .4s var(--out); }
+.switch.rows::before { translate:-100% 0; }
+
+.wall { display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:22px; padding:16px 40px 130px; perspective:1600px; }
+.co { --c:#fff; --t:var(--ink); aspect-ratio:1.66; display:grid; grid-template-columns:minmax(0,1fr) auto; border-radius:20px; overflow:hidden; background:var(--c); color:var(--t); text-align:start; position:relative; container-type:inline-size; padding:0; }
+button.co { transition:transform .35s var(--out), box-shadow .35s var(--out); width:100%; }
+button.co:active { scale:1; }
+button.co:hover { box-shadow:0 26px 44px -22px color-mix(in srgb, var(--c) 60%, #16133d); }
+.co .txt { padding:6cqi 6cqi 6cqi 3cqi; display:flex; flex-direction:column; min-width:0; }
+.co .nm { font-weight:800; font-size:7.2cqi; line-height:1.24; letter-spacing:-.015em; overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+.co .ac { font-size:4.1cqi; font-weight:500; margin-top:1.4cqi; }
+.co .ft { margin-top:auto; font-size:3.9cqi; line-height:1.55; }
+.co .ft bdi { font-weight:600; }
+.art { height:100%; aspect-ratio:2/3; display:grid; grid-template:repeat(3,1fr)/repeat(2,1fr); }
+.art i { background:var(--b,transparent); border-radius:var(--r,0); transition:border-radius .6s var(--out), background .4s, rotate .6s var(--out), scale .6s var(--out); rotate:var(--a,0deg); }
+button.co:hover .art i { rotate:calc(var(--a,0deg) + 90deg); }
+
+.wall.list { grid-template-columns:1fr; gap:6px; }
+.list .co { aspect-ratio:auto; height:62px; background:var(--white); color:var(--ink); border-radius:14px; container-type:normal; grid-template-columns:62px minmax(0,1fr); }
+.list .art { overflow:hidden; order:-1; width:62px; height:62px; aspect-ratio:1; grid-template:1fr 1fr/1fr 1fr; background:var(--c); }
+.list .art i:nth-child(n+5) { display:none; }
+.list .txt { flex-direction:row; align-items:center; padding:0 18px; gap:16px; }
+.list .nm { font-size:17px; font-weight:600; flex:2.2; -webkit-line-clamp:1; }
+.list .ac { font-size:15px; margin:0; flex:1.2; }
+.list .ft { display:flex; gap:16px; margin:0; flex:2.6; font-size:15px; }
+.list .ft span { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.none { grid-column:1/-1; text-align:center; padding:70px 0; font-size:22px; font-weight:600; }
+
+.add { position:fixed; bottom:28px; left:50%; translate:-50% 0; z-index:6; height:66px; padding:0 34px; border-radius:99px; background:var(--ink); color:#fff; font-weight:600; font-size:18px; box-shadow:0 18px 40px -14px #16133dcc; transition:padding .4s var(--spring), background .2s, scale .16s; }
+.add:hover { padding:0 46px; background:var(--cobalt); }
+
+dialog { border:0; padding:0; color:var(--ink); max-width:none; max-height:none; }
+#sheet { width:100%; height:100dvh; background:color-mix(in srgb, var(--c,#3f3dff) 34%, #fff); transition:background .6s; }
+#sheet[open] { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); }
+.stage { display:grid; place-items:center; position:relative; perspective:1400px; padding:40px; overflow:hidden; }
+.pair { position:relative; width:min(520px,100%); }
+#live { width:100%; box-shadow:0 50px 80px -40px color-mix(in srgb, var(--c) 45%, #16133d); transition:transform .5s var(--out), background .5s, color .5s; border-radius:28px; }
+#twin { position:absolute; inset:0; border-radius:28px; opacity:0; transition:transform .7s var(--spring), opacity .2s; }
+.dup #twin { opacity:1; transform:translate(9%,58%) rotate(7deg); }
+.dup #live { transform:translate(0,-26%) rotate(-3deg) !important; }
+.stamp { position:absolute; z-index:3; top:2%; left:6%; border:5px solid #d3123f; color:#d3123f; background:#ffffffe8; border-radius:14px; font-weight:800; font-size:26px; padding:4px 18px; rotate:-11deg; opacity:0; scale:1.9; pointer-events:none; }
+.dup .stamp { opacity:1; scale:1; transition:scale .28s var(--out), opacity .12s; }
+.panel { background:var(--white); border-radius:44px 0 0 44px; padding:34px 48px; overflow-y:auto; display:flex; flex-direction:column; }
+[dir=rtl] .panel { border-radius:0 44px 44px 0; }
+.phead { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:20px; }
+h2 { font-weight:800; font-size:34px; letter-spacing:-.02em; line-height:1.25; }
+form { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.f { display:grid; gap:5px; font-size:14px; font-weight:500; color:var(--mute); min-width:0; }
+.w { grid-column:1/-1; }
+.f input, .f textarea { width:100%; border:2px solid transparent; border-radius:16px; background:#eff1fd; padding:12px 16px; font-size:17px; font-weight:500; color:var(--ink); transition:background .2s, border-color .2s; }
+.f input[name=name] { font-size:23px; font-weight:600; padding:15px 18px; }
+.f input:focus, .f textarea:focus { outline:0; background:#fff; border-color:var(--cobalt); }
+.f textarea { min-height:76px; resize:vertical; }
+.f [dir=ltr] { text-align:left; }
+.f input[type=file] { position:absolute; opacity:0; width:1px; height:1px; padding:0; } .drop { background:#eff1fd; border-radius:16px; padding:13px 18px; font-size:16px; color:var(--ink); cursor:pointer; transition:background .2s; } .drop:hover { background:#dfe3fb; } .f:focus-within > .drop { outline:3px solid var(--cobalt); }
+html:has(dialog[open]) { overflow:hidden; }
+#say { grid-column:1/-1; min-height:30px; font-weight:500; font-size:15px; }
+#say.stop { color:#c20f38; }
+.chips { display:flex; flex-wrap:wrap; gap:6px; }
+.chips button { background:#eff1fd; border-radius:99px; padding:4px 12px; font-size:14px; }
+.pfoot { position:sticky; bottom:-34px; margin:0 -48px -34px; padding:14px 48px 20px !important; background:linear-gradient(#fff0,#fff 22%); grid-column:1/-1; display:flex; align-items:center; gap:14px; padding-top:4px; }
+.pfoot .pill { height:56px; padding:0 32px; font-size:17px; }
+.pfoot small { color:var(--mute); font-size:14px; }
+
+#deal { margin:auto; width:min(1080px,94vw); border-radius:36px; padding:34px 38px; background:var(--ground); }
+dialog::backdrop { background:#16133d8c; animation:fade .3s; }
+#deal[open] { animation:rise .45s var(--out); }
+@keyframes fade { from { opacity:0; } } @keyframes rise { from { opacity:0; transform:translateY(40px) scale(.97); } }
+.piles { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin:22px 0 18px; }
+.pile { background:#fff; border-radius:24px; padding:18px; min-height:290px; }
+.pile strong { font-weight:800; font-size:50px; line-height:1.1; display:block; }
+.pile > span { font-weight:500; }
+.minis { margin-top:14px; display:grid; }
+.mini { height:52px; border-radius:12px; background:var(--c); color:var(--t); padding:0 14px; display:flex; align-items:center; font-weight:600; font-size:14px; margin-bottom:-14px; box-shadow:0 -3px 0 #fff; white-space:nowrap; overflow:hidden; }
+.mini:nth-child(n+7) { display:none; }
+.change { list-style:none; padding:0; display:grid; gap:8px; max-height:120px; overflow:auto; }
+.change li { background:#fff; border-radius:14px; padding:10px 16px; display:flex; flex-wrap:wrap; gap:4px 14px; font-size:15px; }
+.change b { font-weight:600; }
+.check { display:flex; gap:10px; align-items:center; margin:14px 0 4px; font-weight:500; }
+.check input { width:22px; height:22px; accent-color:var(--cobalt); }
+.dfoot { display:flex; gap:12px; margin-top:20px; }
+#toast { position:fixed; bottom:112px; left:50%; translate:-50% 20px; background:var(--ink); color:#fff; padding:12px 24px; border-radius:99px; opacity:0; transition:opacity .25s, translate .4s var(--out); pointer-events:none; z-index:9; font-weight:500; white-space:nowrap; max-width:94vw; }
+#toast.on { opacity:1; translate:-50% 0; }
+.demo { text-align:center; color:var(--mute); font-size:14px; padding:0 20px 120px; margin-top:-80px; }
+
+::view-transition-group(*) { animation-duration:.55s; animation-timing-function:var(--move); }
+::view-transition-old(.co), ::view-transition-new(.co) { height:100%; width:100%; object-fit:cover; object-position:right center; }
+::view-transition-group(.co) { overflow:clip; border-radius:20px; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration:.35s; }
+
+@media (max-width:900px) {
+  header { padding:16px 18px 0; } .brand { font-size:16px; } header .pill { height:42px; padding:0 15px; font-size:14px; }
+  .hero { grid-template-columns:minmax(0,1fr); padding:22px 18px 16px; gap:16px; } .bubbles { justify-content:flex-start; padding:6px; }
+  .bubble { zoom:.7; }
+  .tools { padding:10px 18px; flex-wrap:wrap; } .tools input { flex-basis:100%; } .tools select { flex:1; } .tools select, .switch button { font-size:15px; }
+  .wall { padding:12px 18px 130px; grid-template-columns:minmax(0,1fr); gap:14px; }
+  .list .ac, .list .ft span:first-child { display:none; } .list .ft { flex:1.5; }
+  #sheet[open] { grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); }
+  .stage { padding:20px 60px 22px; } .dup #twin { transform:translate(6%,34%) rotate(6deg); } .dup #live { transform:translate(0,-9%) rotate(-3deg) !important; } .stamp { font-size:18px; border-width:4px; }
+  [dir=rtl] .panel { border-radius:32px 32px 0 0; padding:22px 18px; } h2 { font-size:25px; } .pfoot { bottom:-22px; margin:0 -18px -22px; padding:14px 18px 18px !important; } .pfoot .pill { flex:1; } .pfoot small { display:none; }
+  #deal { padding:22px 16px; } .piles { grid-template-columns:1fr 1fr; gap:10px; } .pile { min-height:0; padding:14px; } .pile strong { font-size:36px; } .minis { max-height:132px; overflow:hidden; }
+}
+@media (max-width:480px) { form { grid-template-columns:minmax(0,1fr); } .brand span { display:none; } }
+@media (prefers-reduced-motion:reduce) { *, ::before, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><i></i><span>سجل الشركات</span></div>
+  <button class="pill" id="importBtn">استيراد Excel</button>
+  <button class="pill" id="exportBtn">تصدير Excel</button>
+  <input type="file" id="importFile" accept=".xlsx" hidden>
+</header>
+<section class="hero">
+  <div><h1><span class="roll" id="roll" aria-hidden="true"></span> <span id="noun">شركة</span><br>في مكان واحد</h1><p class="today" id="today"></p></div>
+  <div class="bubbles" id="bubbles" role="group" aria-label="تصفية حسب النشاط"></div>
+</section>
+<div class="tools">
+  <input id="q" type="search" placeholder="ابحث بالاسم أو المدينة أو الرقم" aria-label="بحث">
+  <select id="fCountry" aria-label="الدولة"></select>
+  <div class="switch" id="switch"><button data-view="cards" aria-pressed="true">بطاقات</button><button data-view="rows" aria-pressed="false">جدول</button></div>
+</div>
+<main class="wall" id="wall"></main>
+<p class="demo">نموذج توضيحي بشركات وهمية. البيانات محفوظة على متصفحك فقط.</p>
+<button class="add" id="add">أضف شركة</button>
+
+<dialog id="sheet" aria-labelledby="formTitle">
+  <div class="stage" id="stage"><div class="pair" id="pair"><div class="co" id="twin" aria-hidden="true"></div><div class="co" id="live" aria-hidden="true"></div><div class="stamp" aria-hidden="true">مسجّلة من قبل</div></div></div>
+  <div class="panel">
+    <div class="phead"><h2 id="formTitle"></h2><button type="button" class="quiet" id="close">إغلاق</button></div>
+    <form id="form" autocomplete="off">
+      <label class="f w">اسم الشركة<input name="name" required></label>
+      <div id="say" role="status"></div>
+      <label class="f">نوع النشاط<input name="activity" list="activities"></label>
+      <label class="f">الشخص المسؤول<input name="person"></label>
+      <label class="f">الدولة<input name="country" list="countries"></label>
+      <label class="f">المدينة<input name="city"></label>
+      <label class="f">رقم التواصل<input name="phone" dir="ltr" inputmode="tel"></label>
+      <label class="f">البريد الإلكتروني<input name="email" dir="ltr" type="email"></label>
+      <label class="f w">الموقع الإلكتروني<input name="site" dir="ltr"></label>
+      <label class="f">المنتجات أو الخدمات<textarea name="products"></textarea></label>
+      <label class="f">ملاحظات<textarea name="notes"></textarea></label>
+      <label class="f w">ملفات وصور الشركة<span class="drop">أرفق ملفات أو صور</span><input type="file" id="attach" multiple></label>
+      <div class="chips w" id="files"></div>
+      <div class="pfoot"><button class="pill go" id="save"></button><small>Enter للخانة التالية، وCtrl+Enter للحفظ</small></div>
+      <datalist id="countries"></datalist><datalist id="activities"></datalist>
+    </form>
+  </div>
+</dialog>
+
+<dialog id="deal" aria-labelledby="dealTitle"><h2 id="dealTitle">هذا ما وجدناه في الملف</h2><div id="dealBody"></div>
+  <div class="dfoot"><button class="pill go" id="dealOk">أضفها إلى السجل</button><button class="pill" id="dealNo">إلغاء</button></div></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+'use strict'
+const $ = (id) => document.getElementById(id)
+const FIELDS = [['name','اسم الشركة'],['person','الشخص المسؤول'],['phone','رقم التواصل'],['email','البريد الإلكتروني'],['country','الدولة'],['city','المدينة'],['activity','نوع النشاط'],['products','المنتجات أو الخدمات'],['site','الموقع الإلكتروني'],['notes','ملاحظات']]
+const SEED = [
+  ['شركة الأفق للتوريدات','سارة منصور','+966500000101','info@alofuq.example','السعودية','الرياض','توريدات مكتبية','قرطاسية، أثاث مكتبي','alofuq.example',''],
+  ['مؤسسة النخيل للأغذية','خالد يوسف','+971500000102','sales@nakheel.example','الإمارات','دبي','أغذية','تمور، عصائر طبيعية','nakheel.example','يفضّل التواصل صباحاً'],
+  ['مصنع الريان للتغليف','هدى سالم','+962790000103','contact@rayan.example','الأردن','عمّان','تغليف','كرتون، أكياس ورقية','rayan.example',''],
+  ['بيت العطور','ماجد فهد','+965500000104','hello@oudhouse.example','الكويت','الكويت','عطور','عطور شرقية، بخور','oudhouse.example',''],
+  ['شركة السواعد للمقاولات','نادر حسن','+966500000105','office@sawaed.example','السعودية','جدة','مقاولات','بناء، تشطيبات','sawaed.example',''],
+  ['مزارع الوادي الأخضر','ليلى عوض','+962790000106','farm@wadi.example','الأردن','إربد','أغذية','زيت زيتون، أجبان','wadi.example',''],
+  ['محمصة سبع سنابل','رامي عيسى','+971500000107','hi@sanabel7.example','الإمارات','الشارقة','أغذية','قهوة مختصة','sanabel7.example',''],
+  ['مطبعة الحبر الأزرق','دانا كمال','+965500000108','print@blueink.example','الكويت','حولّي','تغليف','علب مطبوعة، ملصقات','blueink.example','تسليم خلال أسبوع'],
+  ['ديار للهندسة','عمر زيدان','+971500000109','team@diyar.example','الإمارات','أبوظبي','مقاولات','تصميم وإشراف','diyar.example',''],
+  ['استوديو مدى','ريم صالح','+966500000110','studio@mada.example','السعودية','الخبر','تصميم','هويات بصرية','mada.example',''],
+  ['دار الياسمين','نور حداد','+962790000111','care@yasmin.example','الأردن','عمّان','عطور','عطور زهرية، صابون','yasmin.example',''],
+  ['بيت البهارات','سامي ناصر','+965500000112','order@spice.example','الكويت','الكويت','أغذية','بهارات، مكسرات','spice.example','']
+].map((v, i) => ({ id:'s' + i, files:[], at:0, ...Object.fromEntries(FIELDS.map(([k], j) => [k, v[j]])) }))
+
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } }
+const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true } catch { toast('مساحة المتصفح امتلأت، لم يُحفظ آخر تغيير'); return false } }
+let items = load('demo.companies', SEED)
+let editing = null
+let files = []
+let pending = null
+
+/* matching: spelling variants, company prefixes, phone formats */
+const norm = (s) => String(s || '').toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+const nameKey = (s) => norm(s).split(' ').filter((w) => !['شركه','موسسه','مؤسسه','مصنع','مجموعه','company','co','ltd','llc'].includes(w)).map((w) => w.replace(/^(لل|ال)(?=.{3})/, '')).join(' ')
+const phoneKey = (s) => { const d = latin(s).replace(/\D/g, ''); return d.length >= 7 ? d.slice(-9) : '' }
+const latin = (s) => String(s || '').replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c))
+function findMatch(c, skip, pool = items) {
+  const n = nameKey(c.name), p = phoneKey(c.phone), e = norm(c.email)
+  for (const x of pool) {
+    if (x.id === skip) continue
+    if (p && p === phoneKey(x.phone)) return { x, why:'نفس رقم التواصل' }
+    if (e && e === norm(x.email)) return { x, why:'نفس البريد الإلكتروني' }
+    if (n && n === nameKey(x.name) && (!c.country || !x.country || norm(c.country) === norm(x.country))) return { x, why:'نفس الاسم' }
+  }
+  return null
+}
+const findSimilar = (c, skip) => { const n = nameKey(c.name); return n.length < 4 ? null : items.find((x) => { const m = nameKey(x.name); return x.id !== skip && m.length >= 4 && (m.includes(n) || n.includes(m)) }) }
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';')
+let toastTimer
+function toast(t) { $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('on'), 3200) }
+const form = $('form')
+const read = () => Object.fromEntries(FIELDS.map(([k]) => [k, form.elements[k].value.trim()]))
+const fill = (c) => FIELDS.forEach(([k]) => (form.elements[k].value = c[k] || ''))
+const uniq = (k) => [...new Set(items.map((x) => x[k]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ar'))
+
+/* real .xlsx files, no library: a zip of small xml parts */
+const CRC = Array.from({ length:256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0 })
+const crc32 = (b) => { let c = ~0; for (const x of b) c = CRC[(c ^ x) & 255] ^ (c >>> 8); return ~c >>> 0 }
+function zip(parts) {
+  const enc = new TextEncoder(), out = [], dir = []; let at = 0
+  for (const [name, text] of parts) {
+    const n = enc.encode(name), d = enc.encode(text), crc = crc32(d)
+    const h = (sig, central) => { const b = new DataView(new ArrayBuffer(central ? 46 : 30)); let o = 0; const s = (v) => { b.setUint16(o, v, true); o += 2 }, l = (v) => { b.setUint32(o, v, true); o += 4 }
+      l(sig); if (central) s(20); s(20); s(0x0800); s(0); s(0); s(0x21); l(crc); l(d.length); l(d.length); s(n.length); s(0); if (central) { s(0); s(0); s(0); l(0); l(at) } return new Uint8Array(b.buffer) }
+    dir.push(h(0x02014b50, true), n); const lh = h(0x04034b50, false); out.push(lh, n, d); at += lh.length + n.length + d.length
+  }
+  const size = dir.reduce((a, b) => a + b.length, 0), end = new DataView(new ArrayBuffer(22))
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, parts.length, true); end.setUint16(10, parts.length, true); end.setUint32(12, size, true); end.setUint32(16, at, true)
+  return new Blob([...out, ...dir, new Uint8Array(end.buffer)], { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+}
+function toXlsx(list) {
+  const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', M = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main', R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', P = 'http://schemas.openxmlformats.org/package/2006'
+  const clean = (s) => esc(String(s ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, ''))
+  const row = (vals, r, st) => `<row r="${r}">` + vals.map((v, i) => `<c r="${String.fromCharCode(65 + i)}${r}" t="inlineStr"${st ? ' s="1"' : ''}><is><t xml:space="preserve">${clean(v)}</t></is></c>`).join('') + '</row>'
+  const rows = [row(FIELDS.map((f) => f[1]), 1, true), ...list.map((x, i) => row(FIELDS.map(([k]) => x[k]), i + 2))].join('')
+  return zip([
+    ['[Content_Types].xml', `${X}<Types xmlns="${P}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
+    ['_rels/.rels', `${X}<Relationships xmlns="${P}/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml', `${X}<workbook xmlns="${M}" xmlns:r="${R}"><sheets><sheet name="الشركات" sheetId="1" r:id="rId1"/></sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels', `${X}<Relationships xmlns="${P}/relationships"><Relationship Id="rId1" Type="${R}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml', `${X}<styleSheet xmlns="${M}"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF17704A"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf xfId="0"/><xf xfId="0" fontId="1" fillId="2" applyFont="1" applyFill="1"/></cellXfs></styleSheet>`],
+    ['xl/worksheets/sheet1.xml', `${X}<worksheet xmlns="${M}"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="10" width="24" customWidth="1"/></cols><sheetData>${rows}</sheetData><autoFilter ref="A1:J${list.length + 1}"/></worksheet>`]
+  ])
+}
+async function unzip(buf) {
+  const v = new DataView(buf), u = new Uint8Array(buf); let e = buf.byteLength - 22
+  while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--
+  if (e < 0) throw new Error('not a zip')
+  const out = {}; let o = v.getUint32(e + 16, true)
+  for (let i = v.getUint16(e + 10, true); i > 0; i--) {
+    const method = v.getUint16(o + 10, true), size = v.getUint32(o + 20, true), nl = v.getUint16(o + 28, true), at = v.getUint32(o + 42, true)
+    const name = new TextDecoder().decode(u.subarray(o + 46, o + 46 + nl))
+    if (/^xl\/(sharedStrings|worksheets\/[^/]+)\.xml$/.test(name)) {
+      const s = at + 30 + v.getUint16(at + 26, true) + v.getUint16(at + 28, true), d = u.slice(s, s + size)
+      out[name] = method ? await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text() : new TextDecoder().decode(d)
+    }
+    o += 46 + nl + v.getUint16(o + 30, true) + v.getUint16(o + 32, true)
+  }
+  return out
+}
+async function fromXlsx(buf) {
+  const z = await unzip(buf), xml = (t) => new DOMParser().parseFromString(t, 'application/xml'), all = (n, t) => [...n.getElementsByTagNameNS('*', t)]
+  const text = (n) => all(n, 't').filter((t) => t.parentNode.localName !== 'rPh').map((t) => t.textContent).join('')
+  const shared = z['xl/sharedStrings.xml'] ? all(xml(z['xl/sharedStrings.xml']), 'si').map(text) : []
+  const sheet = Object.keys(z).filter((k) => k.includes('worksheets')).sort((a, b) => a.localeCompare(b, 'en', { numeric:true }))[0]
+  if (!sheet) throw new Error('no sheet')
+  return all(xml(z[sheet]), 'row').map((r) => { const line = []; all(r, 'c').forEach((c, i) => {
+    const ref = (c.getAttribute('r') || '').replace(/\d/g, ''), col = ref ? [...ref].reduce((a, ch) => a * 26 + ch.charCodeAt(0) - 64, 0) - 1 : i, t = c.getAttribute('t'), val = all(c, 'v')[0]?.textContent ?? ''
+    line[col] = (t === 's' ? shared[+val] : t === 'inlineStr' ? text(c) : val) || '' }); return line })
+}
+const HEAD = { name:['اسم الشركه','الشركه','الاسم','company','name'], person:['الشخص المسوول','المسوول','اسم المسوول','contact'], phone:['رقم التواصل','الهاتف','الجوال','الموبايل','رقم الهاتف','phone','mobile'], email:['البريد الالكتروني','البريد','الايميل','email'], country:['الدوله','country'], city:['المدينه','city'], activity:['نوع النشاط','النشاط','activity'], products:['المنتجات او الخدمات','المنتجات','الخدمات','products'], site:['الموقع الالكتروني','الموقع','website'], notes:['ملاحظات','notes'] }
+const headKey = (h) => { const n = norm(h).replace(/ؤ/g, 'و'); return Object.keys(HEAD).find((k) => HEAD[k].includes(n)) }
+
+
+
+const STOCK = [['#3f3dff','#fff'],['#ff7038','#16133d'],['#7be0b6','#16133d'],['#ffc93f','#16133d'],['#ff9cc2','#16133d'],['#8ccfff','#16133d'],['#b9a4ff','#16133d'],['#16133d','#fff']]
+const SHAPES = ['50%','100% 0 0 0','0 100% 0 0','50% 0','0 0 100% 0','99px 99px 0 0','0','0 50% 50% 50%']
+const calm = matchMedia('(prefers-reduced-motion:reduce)')
+let view = 'cards', active = '', order = load('demo.stock', [])
+function stock(activity) { const k = norm(activity); if (!k) return ['#fff', '#16133d']; let i = order.indexOf(k); if (i < 0) { i = order.push(k) - 1 } return STOCK[i % STOCK.length] }
+const paint = (c) => { const [bg, fg] = stock(c.activity); return `--c:${bg};--t:${fg}` }
+function art(c) {
+  let h = 2166136261; for (const ch of nameKey(c.name) || '-') h = Math.imul(h ^ ch.codePointAt(0), 16777619) >>> 0
+  const [bg, fg] = stock(c.activity), spare = STOCK.map((s) => s[0]).filter((x) => x !== bg), a = spare[h % spare.length]
+  const tones = [fg, a, bg === '#fff' ? '#e6eaff' : '#fff', 'transparent', a, fg]
+  return Array.from({ length:6 }, (_, i) => { const n = Math.imul(h ^ (i * 40503), 2654435761) >>> 0; return `--b:${tones[(n >>> 5) % 6]};--r:${SHAPES[(n >>> 11) % 8]};--a:${((n >>> 17) % 4) * 90}deg` })
+}
+const bones = '<span class="txt"><span class="nm"></span><span class="ac"></span><span class="ft"></span></span><span class="art"><i></i><i></i><i></i><i></i><i></i><i></i></span>'
+function dress(el, c, ghost) {
+  if (!el.firstElementChild) el.innerHTML = bones
+  const [bg, fg] = stock(c.activity); el.style.setProperty('--c', bg); el.style.setProperty('--t', fg)
+  el.querySelector('.nm').textContent = c.name || (ghost ? 'اسم الشركة' : '')
+  el.querySelector('.ac').textContent = c.activity || (ghost ? 'النشاط' : '')
+  el.querySelector('.ft').innerHTML = `<span>${esc([c.city, c.country].filter(Boolean).join('، '))}</span>${el.id ? '<br>' : ' '}<span><bdi dir="ltr">${esc(c.phone || c.email)}</bdi></span>`
+  const a = art(c); el.querySelectorAll('.art i').forEach((t, i) => (t.style.cssText = a[i]))
+}
+/** Same element before and after: it travels instead of blinking. */
+function move(change) { if (!document.startViewTransition || calm.matches || document.hidden) { change(); return Promise.resolve() } return document.startViewTransition(change).finished.catch(() => {}) }
+
+function noun(n) { const r = n % 100; return n === 0 ? 'شركة' : r >= 3 && r <= 10 ? 'شركات' : 'شركة' }
+function roll(n) {
+  const s = String(n), box = $('roll')
+  if (box.children.length !== s.length) box.innerHTML = [...s].map(() => '<span>' + Array.from({ length:10 }, (_, i) => `<b>${i}</b>`).join('') + '</span>').join('')
+  requestAnimationFrame(() => [...s].forEach((d, i) => (box.children[i].style.transform = `translateY(${-d * 10}%)`)))
+  $('noun').textContent = noun(n); box.closest('h1').setAttribute('aria-label', `${n} ${noun(n)} في مكان واحد`)
+}
+function visible() {
+  const q = norm(latin($('q').value)), land = $('fCountry').value
+  return items.filter((x) => (!land || x.country === land) && (!active || norm(x.activity) === active) && (!q || norm(FIELDS.map(([k]) => x[k]).join(' ')).includes(q)))
+}
+function render() {
+  const v = $('fCountry').value, lands = uniq('country')
+  $('fCountry').innerHTML = '<option value="">كل الدول</option>' + lands.map((o) => `<option>${esc(o)}</option>`).join(''); $('fCountry').value = lands.includes(v) ? v : ''
+  $('countries').innerHTML = lands.map((o) => `<option value="${esc(o)}">`).join(''); $('activities').innerHTML = uniq('activity').map((o) => `<option value="${esc(o)}">`).join('')
+  const groups = new Map(); for (const x of items) if (x.activity) { const k = norm(x.activity), g = groups.get(k) || { name:x.activity, n:0 }; g.n++; groups.set(k, g) }
+  if (active && !groups.has(active)) active = ''
+  $('bubbles').className = 'bubbles' + (active ? ' on' : '')
+  $('bubbles').innerHTML = [...groups].sort((a, b) => b[1].n - a[1].n).slice(0, 9).map(([k, g], i) => `<button class="bubble" data-act="${esc(k)}" aria-pressed="${k === active}" style="${paint({ activity:g.name })};--s:${Math.min(178, 92 + g.n * 17)}px;--d:${-i * 1.3}s"><strong>${g.n}</strong>${esc(g.name)}</button>`).join('')
+  const list = visible(), wall = $('wall'); wall.className = 'wall' + (view === 'rows' ? ' list' : '')
+  const keep = new Map([...wall.querySelectorAll('.co')].map((e) => [e.dataset.id, e]))
+  wall.replaceChildren(...list.map((x, i) => { const e = keep.get(x.id) || Object.assign(document.createElement('button'), { className:'co' }); e.dataset.id = x.id; dress(e, x); e.style.viewTransitionName = i < 36 ? 'c-' + x.id.replace(/\W/g, '') : 'none'; e.style.viewTransitionClass = 'co'; return e }))
+  if (!list.length) wall.innerHTML = `<p class="none">${items.length ? 'لا توجد شركة بهذا البحث. جرّب كلمة أقصر.' : 'السجل فارغ. أضف أول شركة أو استورد ملف Excel.'}</p>`
+  const day = new Date().toDateString(), n = items.filter((x) => x.at && new Date(x.at).toDateString() === day).length
+  $('today').textContent = n ? `أُضيف اليوم: ${n}` : 'كل شركة بطاقة، وكل بطاقة لها شكلها.'
+  roll(items.length); store('demo.stock', order)
+}
+
+/* composer: the card builds itself while you type */
+const showFiles = () => ($('files').innerHTML = files.map((f, i) => `<button type="button" data-file="${i}" aria-label="إزالة ${esc(f.name)}">${esc(f.name)} ×</button>`).join(''))
+function check() {
+  const c = read(), m = findMatch(c, editing), s = !m && findSimilar(c, editing), say = $('say'), x = m?.x || s
+  dress($('live'), c, true); $('sheet').style.setProperty('--c', c.activity ? stock(c.activity)[0] : '#8ccfff')
+  if (m) dress($('twin'), m.x)
+  $('pair').classList.toggle('dup', !!m); say.className = m ? 'stop' : ''
+  say.innerHTML = x ? `${m ? `موجودة في السجل، ${m.why}` : `توجد شركة باسم قريب: ${esc(x.name)}`}. <button type="button" class="quiet" style="padding:0" data-open="${esc(x.id)}">افتحها</button>` : ''
+  $('save').disabled = !!m || !c.name
+}
+function fillForm(x, keep = {}) {
+  editing = x?.id || null; files = [...(x?.files || [])]; form.reset()
+  const draft = x ? null : load('demo.draft', null)
+  fill(x || (draft && Object.values(draft).some(Boolean) ? draft : keep)); showFiles()
+  $('formTitle').textContent = x ? 'عدّل البطاقة' : 'بطاقة جديدة'; $('save').textContent = x ? 'حفظ التعديل' : 'حفظ الشركة'; check()
+}
+const cardOf = (id) => [...$('wall').children].find((e) => e.dataset.id === id)
+async function open(id) {
+  const x = items.find((i) => i.id === id), from = id && cardOf(id), name = from?.style.viewTransitionName || 'c-new'
+  await move(() => { if (from) from.style.viewTransitionName = 'none'; $('live').style.viewTransitionName = name; fillForm(x); if (!$('sheet').open) $('sheet').showModal(); form.elements.name.focus({ preventScroll:true }) })
+  $('live').style.viewTransitionName = 'none'
+}
+async function close(id) {
+  const e = id && 'c-' + id.replace(/\W/g, '')
+  $('live').style.viewTransitionName = e || 'none'
+  for (const c of $('wall').querySelectorAll('.co')) if (c.style.viewTransitionName === e) c.style.viewTransitionName = 'none'
+  await move(() => { $('live').style.viewTransitionName = 'none'; $('sheet').close(); render(); if (id) cardOf(id)?.scrollIntoView({ block:'nearest' }) })
+}
+form.addEventListener('input', (e) => { if (e.target.type === 'file') return; check(); if (!editing) store('demo.draft', read()) })
+form.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return
+  if (e.ctrlKey) { e.preventDefault(); return $('save').disabled ? 0 : form.requestSubmit($('save')) }
+  if (e.target.matches('input:not([type=file])')) { e.preventDefault(); const f = [...form.querySelectorAll('input,textarea')]; f[f.indexOf(e.target) + 1]?.focus() }
+})
+form.addEventListener('submit', (e) => {
+  e.preventDefault(); const c = read(); if (!c.name || findMatch(c, editing)) return check()
+  const id = editing || 'n' + Date.now().toString(36)
+  const next = editing ? items.map((x) => (x.id === id ? { ...x, ...c, files } : x)) : [{ id, at:Date.now(), files, ...c }, ...items]
+  if (!store('demo.companies', next)) return
+  items = next; if (!editing) { localStorage.removeItem('demo.draft'); active = ''; $('q').value = ''; $('fCountry').value = '' }
+  toast(editing ? 'تم حفظ التعديل' : 'تم حفظ الشركة'); close(id)
+})
+$('attach').onchange = async (e) => {
+  for (const f of e.target.files) {
+    if (f.size > 400000) { toast('النموذج التوضيحي يقبل ملفات حتى 400 كيلوبايت'); continue }
+    files.push({ name:f.name, data:await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(f) }) })
+  }
+  e.target.value = ''; showFiles()
+}
+$('add').onclick = () => open(null)
+$('close').onclick = () => close(editing)
+$('sheet').addEventListener('cancel', (e) => { e.preventDefault(); close(editing) })
+document.addEventListener('click', (e) => {
+  const t = (s) => e.target.closest(s); let b
+  if ((b = t('[data-open]'))) fillForm(items.find((x) => x.id === b.dataset.open))
+  else if ((b = t('[data-file]'))) { files.splice(+b.dataset.file, 1); showFiles() }
+  else if ((b = t('button.co'))) open(b.dataset.id)
+  else if ((b = t('[data-act]'))) { const k = b.dataset.act; move(() => { active = active === k ? '' : k; render() }) }
+  else if ((b = t('[data-view]'))) { if (view === b.dataset.view) return; view = b.dataset.view; $('switch').classList.toggle('rows', view === 'rows'); for (const x of $('switch').children) x.setAttribute('aria-pressed', x === b); move(render) }
+})
+$('q').addEventListener('input', render); $('fCountry').addEventListener('change', () => { const v = $('fCountry').value; move(() => { $('fCountry').value = v; render() }) })
+
+/* cards lean toward the pointer */
+function lean(el, e, k) { const r = el.getBoundingClientRect(); el.style.transform = `rotateY(${((e.clientX - r.left) / r.width - .5) * k}deg) rotateX(${(.5 - (e.clientY - r.top) / r.height) * k}deg)` }
+let leaning = null
+$('wall').addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || calm.matches || view === 'rows') return; const c = e.target.closest('.co'); if (leaning && leaning !== c) leaning.style.transform = ''; leaning = c; if (c) lean(c, e, 13) })
+$('wall').addEventListener('pointerleave', () => { if (leaning) leaning.style.transform = ''; leaning = null })
+$('sheet').addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !calm.matches) $('live').style.transform = `rotateY(${(e.clientX / innerWidth - .5) * 16}deg) rotateX(${(.5 - e.clientY / innerHeight) * 12}deg)` })
+
+/* import: rows of the sheet sort themselves into piles */
+$('exportBtn').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(toXlsx(items)); a.download = 'الشركات.xlsx'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast(`تم تصدير ${items.length} ${noun(items.length)} إلى Excel`) }
+$('importBtn').onclick = () => $('importFile').click()
+$('importFile').onchange = async (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) openImport(await f.arrayBuffer()) }
+async function openImport(buf) {
+  let rows
+  try { rows = await fromXlsx(buf) } catch { return toast('تعذّرت قراءة الملف. احفظه من Excel بصيغة ‎.xlsx ثم أعد المحاولة') }
+  const at = rows.findIndex((r) => Array.from(r, headKey).includes('name'))
+  if (at < 0) return toast('لم أجد عمود «اسم الشركة» في الملف')
+  const cols = Array.from(rows[at], headKey), plan = { fresh:[], update:[], same:[], bad:0 }, pool = [...items]
+  for (const r of rows.slice(at + 1)) {
+    const c = Object.fromEntries(FIELDS.map(([k]) => [k, ''])); cols.forEach((k, i) => { if (k) c[k] = String(r[i] ?? '').trim() })
+    if (!Object.values(c).some(Boolean)) continue
+    if (!c.name) { plan.bad++; continue }
+    const m = findMatch(c, null, pool)
+    if (!m) { const n = { id:'i' + Date.now().toString(36) + pool.length, at:Date.now(), files:[], ...c }; plan.fresh.push(n); pool.push(n); continue }
+    const add = {}, diff = {}
+    for (const [k] of FIELDS) if (k !== 'name' && c[k] && norm(latin(c[k])) !== norm(latin(m.x[k])) && !(k === 'phone' && phoneKey(c[k]) === phoneKey(m.x[k]))) (m.x[k] ? diff : add)[k] = c[k]
+    if (Object.keys(add).length || Object.keys(diff).length) plan.update.push({ id:m.x.id, name:c.name, to:m.x.name, why:m.why, add, diff }); else plan.same.push(m.x)
+  }
+  showPlan(plan)
+}
+
+function showPlan(plan) {
+  pending = plan
+  const label = (k) => FIELDS.find((f) => f[0] === k)[1], names = (o) => Object.keys(o).map(label).join('، ')
+  const pile = (n, title, list) => `<div class="pile"><strong>${n}</strong><span>${title}</span><div class="minis">${list.map((c) => `<div class="mini" style="${c.name ? paint(c) : '--c:#e6eaff;--t:#16133d'}">${esc(c.name || 'صف بلا اسم')}</div>`).join('')}</div></div>`
+  $('dealBody').innerHTML = `<div class="piles">${pile(plan.fresh.length, 'جديدة', plan.fresh)}${pile(plan.update.length, 'موجودة وفيها جديد', plan.update.map((u) => items.concat(plan.fresh).find((x) => x.id === u.id)))}${pile(plan.same.length, 'مكررة، لن تُضاف', plan.same)}${pile(plan.bad, 'بلا اسم، لن تُضاف', Array.from({ length:plan.bad }, () => ({})))}</div>`
+    + (plan.update.length ? `<ul class="change">${plan.update.map((u) => `<li><b>${esc(u.to)}</b>${Object.keys(u.add).length ? `<span>يكمل: ${names(u.add)}</span>` : ''}${Object.entries(u.diff).map(([k, v]) => `<span>${label(k)} في الملف: ${esc(v)}</span>`).join('')}</li>`).join('')}</ul>` : '')
+    + (plan.update.some((u) => Object.keys(u.diff).length) ? '<label class="check"><input type="checkbox" id="over">استخدم قيم الملف عند الاختلاف</label>' : '')
+  $('dealOk').disabled = !plan.fresh.length && !plan.update.length
+  $('deal').showModal()
+  if (calm.matches) return
+  const minis = [...$('deal').querySelectorAll('.mini')].filter((m) => m.offsetParent), box = $('dealBody').getBoundingClientRect()
+  minis.forEach((m, i) => {
+    const r = m.getBoundingClientRect(), w = box.width, dx = box.left + w / 2 - (r.left + r.width / 2), dy = box.top + 40 + i * 44 - r.top
+    m.animate([{ transform:`translate(${dx}px,${dy}px) scaleX(${w / r.width})`, background:'#fff', color:'transparent', borderRadius:'0', boxShadow:'inset 0 0 0 1px #cfd4ee', opacity:1, zIndex:5 }, { offset:.35, transform:`translate(${dx}px,${dy}px) scaleX(${w / r.width})`, background:'#fff', color:'transparent', borderRadius:'0', boxShadow:'inset 0 0 0 1px #cfd4ee', easing:'cubic-bezier(.77,0,.175,1)' }, { transform:'none' }], { duration:1500, delay:i * 60, fill:'backwards' })
+  })
+}
+$('dealNo').onclick = () => $('deal').close()
+$('deal').addEventListener('close', () => (pending = null))
+$('dealOk').onclick = () => {
+  const p = pending, over = $('over')?.checked; if (!p) return
+  const next = [...p.fresh, ...items].map((x) => p.update.filter((u) => u.id === x.id).reduce((a, u) => ({ ...a, ...u.add, ...(over ? u.diff : {}) }), x))
+  if (!store('demo.companies', next)) return
+  $('deal').close(); items = next; active = ''; $('q').value = ''; render(); dealIn(p.fresh.length); scrollTo({ top:0 }); toast(`أُضيفت ${p.fresh.length} ${noun(p.fresh.length)} من Excel`)
+}
+/** Cards are dealt from one deck to their places. */
+function dealIn(n) {
+  if (calm.matches) return
+  const cards = [...$('wall').querySelectorAll('.co')].slice(0, Math.min(n, 18)), deck = { x:innerWidth / 2, y:innerHeight + 160 }
+  cards.forEach((c, i) => { const r = c.getBoundingClientRect(); c.animate([{ transform:`translate(${deck.x - r.left - r.width / 2}px,${deck.y - r.top}px) rotate(${(i % 2 ? 1 : -1) * (12 + i * 2)}deg) scale(.8)` }, { transform:'none' }], { duration:900, delay:120 + i * 75, easing:'cubic-bezier(.23,1,.32,1)', fill:'backwards' }) })
+}
+render(); dealIn(18)
+</script>
+</body>
+</html>
