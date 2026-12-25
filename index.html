@@ -418,7 +418,8 @@ $('attach').onchange = async (e) => {
 }
 $('add').onclick = () => open(null)
 $('close').onclick = () => close(editing)
-$('sheet').addEventListener('cancel', (e) => { e.preventDefault(); close(editing) })
+// a cancelled file picker sends the same event from its input: only Esc on the sheet itself closes it
+$('sheet').addEventListener('cancel', (e) => { if (e.target !== e.currentTarget) return; e.preventDefault(); close(editing) })
 document.addEventListener('click', (e) => {
   const t = (s) => e.target.closest(s); let b
   if ((b = t('[data-open]'))) fillForm(items.find((x) => x.id === b.dataset.open))
